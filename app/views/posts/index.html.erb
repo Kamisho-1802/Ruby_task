@@ -1,0 +1,54 @@
+<div class="container">
+  <div class="header">
+  <p>ホーム</p>
+  <div class="logout">
+  <%= link_to "ログアウト",
+            destroy_user_session_path,
+            data: { turbo_method: :delete } %>
+  </div>
+  </div>
+  
+
+
+  <% if user_signed_in? %>
+    <div class="post-form">
+      <%= form_with model: Post.new, url: posts_path do |f| %>
+        <%= f.text_area :content, placeholder: "いまどうしてる？" %>
+        <%= f.submit "投稿" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% @posts.each do |post| %>
+    <div class="post">
+      <div class="post-user">
+        <%= post.user.email %>
+      </div>
+
+      <div class="post-content">
+        <%= post.content %>
+      </div>
+
+      <div class="post-actions">
+        <!-- いいね -->
+        <% like = post.likes.find_by(user: current_user) %>
+        <% if like %>
+          <%= link_to "❤️ #{post.likes.count}",
+              post_like_path(post, like),
+              data: { turbo_method: :delete },
+              class: "like" %>
+        <% else %>
+          <%= link_to "🤍 #{post.likes.count}",
+              post_likes_path(post),
+              data: { turbo_method: :post } %>
+        <% end %>
+
+        <% if post.user == current_user %>
+          <%= link_to "編集", edit_post_path(post) %>
+          <%= link_to "削除", post_path(post),
+              data: { turbo_method: :delete, turbo_confirm: "削除しますか？" } %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,6 @@
+<h2>投稿を編集</h2>
+
+<%= form_with model: @post, local: true do |f| %>
+  <%= f.text_area :content %><br>
+  <%= f.submit "更新" %>
+<% end %>
